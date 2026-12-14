@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { useCurrentUser } from "./index";
 import { fetchNotifications } from "@/app/actions/notifications";
@@ -12,11 +12,16 @@ export type NotificationType = {
   message: string;
   is_read: boolean;
   link: string | null;
-  metadata: any;
+  metadata: {
+    roomId?: string;
+    roomName?: string;
+    isPublic?: boolean;
+    memberCount?: number;
+  } | null;
   sender?: {
     id: string;
     name: string;
-    image_url: string;
+    image_url: string | null;
     email: string;
   };
 };
@@ -25,24 +30,47 @@ export const useNotifications = () => {
   const { user } = useCurrentUser();
   const [notifications, setNotifications] = useState<NotificationType[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadNotifications = useCallback(async () => {
+    if (!user) {
+      setNotifications([]);
+      setUnreadCount(0);
+      setIsLoading(false);
+      setError(null);
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+    try {
+      const { data, error: fetchError, message } = await fetchNotifications();
+      if (fetchError || !data) {
+        setError(message || "Failed to fetch notifications");
+      } else {
+        const list = data as NotificationType[];
+        setNotifications(list);
+        setUnreadCount(list.filter((n) => !n.is_read).length);
+      }
+    } catch {
+      setError("Failed to fetch notifications");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
 
   useEffect(() => {
     if (!user) return;
 
-    const loadInitialNotifications = async () => {
-      const { data, error } = await fetchNotifications();
-      if (!error && data) {
-        setNotifications(data as NotificationType[]);
-        setUnreadCount(data.filter((n) => !n.is_read).length);
-      }
-    };
-
-    loadInitialNotifications();
-
     const supabase = createBrowserSupabaseClient;
 
     const channel = supabase
-      .channel("custom-all-channel")
+      .channel(`notifications-${user.id}`)
       .on(
         "postgres_changes",
         {
@@ -54,8 +82,7 @@ export const useNotifications = () => {
         async (payload) => {
           if (payload.eventType === "INSERT") {
             const newNotif = payload.new as NotificationType;
-            
-            // Fetch sender details
+
             const { data: senderData } = await supabase
               .from("user_profiles")
               .select("id, name, image_url, email")
@@ -66,28 +93,29 @@ export const useNotifications = () => {
               newNotif.sender = senderData;
             }
 
-            setNotifications((prev) => [newNotif, ...prev]);
-            setUnreadCount((prev) => prev + 1);
+            setNotifications((prev) => {
+              if (prev.some((n) => n.id === newNotif.id)) return prev;
+              const next = [newNotif, ...prev];
+              setUnreadCount(next.filter((n) => !n.is_read).length);
+              return next;
+            });
           } else if (payload.eventType === "UPDATE") {
             const updatedNotif = payload.new as NotificationType;
-            setNotifications((prev) =>
-              prev.map((n) => (n.id === updatedNotif.id ? { ...n, ...updatedNotif } : n))
-            );
-            // Recalculate unread count
             setNotifications((prev) => {
-              const newCount = prev.filter((n) => !n.is_read).length;
-              setUnreadCount(newCount);
-              return prev;
+              const next = prev.map((n) =>
+                n.id === updatedNotif.id ? { ...n, ...updatedNotif } : n,
+              );
+              setUnreadCount(next.filter((n) => !n.is_read).length);
+              return next;
             });
           } else if (payload.eventType === "DELETE") {
-            setNotifications((prev) => prev.filter((n) => n.id !== payload.old.id));
             setNotifications((prev) => {
-              const newCount = prev.filter((n) => !n.is_read).length;
-              setUnreadCount(newCount);
-              return prev;
+              const next = prev.filter((n) => n.id !== payload.old.id);
+              setUnreadCount(next.filter((n) => !n.is_read).length);
+              return next;
             });
           }
-        }
+        },
       )
       .subscribe();
 
@@ -97,11 +125,34 @@ export const useNotifications = () => {
   }, [user]);
 
   const markAsRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
-    );
-    setUnreadCount((prev) => Math.max(0, prev - 1));
+    setNotifications((prev) => {
+      const next = prev.map((n) => (n.id === id ? { ...n, is_read: true } : n));
+      setUnreadCount(next.filter((n) => !n.is_read).length);
+      return next;
+    });
   };
 
-  return { notifications, unreadCount, markAsRead };
+  const markAllAsReadLocal = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    setUnreadCount(0);
+  };
+
+  const clearReadLocal = () => {
+    setNotifications((prev) => {
+      const next = prev.filter((n) => !n.is_read);
+      setUnreadCount(next.length);
+      return next;
+    });
+  };
+
+  return {
+    notifications,
+    unreadCount,
+    isLoading,
+    error,
+    refetch: loadNotifications,
+    markAsRead,
+    markAllAsReadLocal,
+    clearReadLocal,
+  };
 };

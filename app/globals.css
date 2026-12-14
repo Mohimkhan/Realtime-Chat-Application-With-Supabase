@@ -16,6 +16,34 @@ body {
   .perspective-2000 {
     perspective: 2000px;
   }
+  .animate-rank-wheel {
+    animation: rank-wheel 8s ease-in-out infinite;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes rank-wheel {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  40% {
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+  90% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
 }
 
 @layer base {

@@ -1,6 +1,7 @@
 "use server";
 
 import { createServerSupabaseAdminClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/utils/user";
 
 export type LeaderboardUser = {
   id: string;
@@ -31,6 +32,7 @@ export type JoinedPublicRoom = {
   id: string;
   name: string;
   memberCount: number;
+  isViewerMember: boolean;
 };
 
 export type UserProfileDetail = {
@@ -48,6 +50,7 @@ export type UserProfileDetail = {
   audioMessagesCount: number;
   lastActiveAt: string | null;
   joinedPublicRooms: JoinedPublicRoom[];
+  isOwner: boolean;
 };
 
 export type UserProfileResponse =
@@ -178,7 +181,10 @@ export async function getUserProfileAction(
   userId: string,
 ): Promise<UserProfileResponse> {
   try {
-    const supabase = await createServerSupabaseAdminClient();
+    const [supabase, viewer] = await Promise.all([
+      createServerSupabaseAdminClient(),
+      getCurrentUser(),
+    ]);
 
     const [rankedResult, userMessagesRes, userRoomsRes] = await Promise.all([
       computeAllRankedUsers(),
@@ -242,11 +248,24 @@ export async function getUserProfileAction(
 
     let joinedPublicRooms: JoinedPublicRoom[] = [];
     if (publicRoomIds.length > 0) {
-      const { data: roomCountsData } = await supabase
-        .from("chat_rooms")
-        .select("id, name, chat_room_member(count)")
-        .in("id", publicRoomIds)
-        .order("name", { ascending: true });
+      const [{ data: roomCountsData }, viewerMembersRes] = await Promise.all([
+        supabase
+          .from("chat_rooms")
+          .select("id, name, chat_room_member(count)")
+          .in("id", publicRoomIds)
+          .order("name", { ascending: true }),
+        viewer
+          ? supabase
+              .from("chat_room_member")
+              .select("chat_room_id")
+              .eq("member_id", viewer.id)
+              .in("chat_room_id", publicRoomIds)
+          : Promise.resolve({ data: [] as { chat_room_id: string }[] }),
+      ]);
+
+      const viewerRoomSet = new Set(
+        (viewerMembersRes.data ?? []).map((m) => m.chat_room_id),
+      );
 
       joinedPublicRooms = (roomCountsData ?? []).map((room) => ({
         id: room.id,
@@ -254,6 +273,7 @@ export async function getUserProfileAction(
         memberCount:
           (room.chat_room_member?.[0] as { count: number } | undefined)?.count ??
           0,
+        isViewerMember: viewerRoomSet.has(room.id),
       }));
     }
 
@@ -274,6 +294,7 @@ export async function getUserProfileAction(
         audioMessagesCount,
         lastActiveAt,
         joinedPublicRooms,
+        isOwner: viewer?.id === rankedUser.id,
       },
     };
   } catch {

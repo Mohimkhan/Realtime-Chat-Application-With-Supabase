@@ -1,6 +1,6 @@
 import ProfileModalClient from "@/components/leaderboard/ProfileModalClient";
 
-export default function LeaderboardProfileModalPage({
+export default function ProfileModalPage({
   params: { id },
 }: {
   params: { id: string };

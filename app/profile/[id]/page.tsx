@@ -7,11 +7,15 @@ import {
   Image as ImageIcon,
   MessageSquare,
   Mic,
+  ShieldCheck,
   Trophy,
   Type,
   Users,
 } from "lucide-react";
 import { getUserProfileAction } from "@/app/actions/leaderboard";
+import { RoomJoinLinkButton } from "@/components/leaderboard/RoomJoinLinkButton";
+import { ScrollableWithHint } from "@/components/leaderboard/ScrollableWithHint";
+import { UserAvatar } from "@/components/leaderboard/UserAvatar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -22,7 +26,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export default async function LeaderboardProfilePage({
+export default async function UserProfilePage({
   params: { id },
 }: {
   params: { id: string };
@@ -57,13 +61,6 @@ export default async function LeaderboardProfilePage({
 
   const { profile } = res;
 
-  const initials = profile.name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
-
   const lastActiveFormatted = profile.lastActiveAt
     ? new Date(profile.lastActiveAt).toLocaleDateString("en-US", {
         year: "numeric",
@@ -73,42 +70,41 @@ export default async function LeaderboardProfilePage({
     : "No messages yet";
 
   return (
-    <div
-      style={{ scrollbarWidth: "thin" }}
-      className="flex-1 overflow-y-auto mt-8 pb-6 pr-1"
-    >
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
+    <ScrollableWithHint className="mt-8 w-full">
+      <div className="w-full space-y-6 pb-10">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Button asChild variant="outline" size="sm" className="gap-1.5">
             <Link href="/leaderboard">
               <ArrowLeft className="w-4 h-4" />
               Back to Leaderboard
             </Link>
           </Button>
+
+          {profile.isOwner && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary px-3 py-1 text-xs font-medium">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Your Profile
+            </span>
+          )}
         </div>
 
         {/* Hero Profile Card */}
-        <Card className="p-6">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-            {profile.image_url ? (
-              <img
-                src={profile.image_url}
-                alt={profile.name}
-                className="w-24 h-24 rounded-full object-cover border-2 border-border shrink-0"
-              />
-            ) : (
-              <div className="w-24 h-24 rounded-full bg-primary/10 text-primary border-2 border-border flex items-center justify-center font-bold text-2xl shrink-0">
-                {initials || "U"}
-              </div>
-            )}
+        <Card className="p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6">
+            <UserAvatar
+              name={profile.name}
+              imageUrl={profile.image_url}
+              rank={profile.rank}
+              className="w-20 h-20 sm:w-24 sm:h-24"
+            />
 
-            <div className="flex-1 text-center sm:text-left space-y-3">
+            <div className="flex-1 min-w-0 text-center sm:text-left space-y-3">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                <h1 className="text-xl sm:text-3xl font-bold tracking-tight truncate">
                   {profile.name}
                 </h1>
-                <p className="text-sm text-muted-foreground flex items-center justify-center sm:justify-start gap-1.5 mt-1">
-                  <Clock className="w-3.5 h-3.5" />
+                <p className="text-xs sm:text-sm text-muted-foreground flex items-center justify-center sm:justify-start gap-1.5 mt-1">
+                  <Clock className="w-3.5 h-3.5 shrink-0" />
                   Last active: {lastActiveFormatted}
                 </p>
               </div>
@@ -127,35 +123,35 @@ export default async function LeaderboardProfilePage({
         </Card>
 
         {/* Overall Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           <Card className="p-4 space-y-1">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <DoorOpen className="w-4 h-4 text-primary/70" />
-              Total Rooms
+              <DoorOpen className="w-4 h-4 text-primary/70 shrink-0" />
+              <span className="truncate">Total Rooms</span>
             </div>
             <p className="text-2xl font-bold">{profile.roomsCount}</p>
           </Card>
 
           <Card className="p-4 space-y-1">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Users className="w-4 h-4 text-primary/70" />
-              Public Rooms
+              <Users className="w-4 h-4 text-primary/70 shrink-0" />
+              <span className="truncate">Public Rooms</span>
             </div>
             <p className="text-2xl font-bold">{profile.publicRoomsCount}</p>
           </Card>
 
           <Card className="p-4 space-y-1">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <MessageSquare className="w-4 h-4 text-primary/70" />
-              Total Messages
+              <MessageSquare className="w-4 h-4 text-primary/70 shrink-0" />
+              <span className="truncate">Total Messages</span>
             </div>
             <p className="text-2xl font-bold">{profile.messagesCount}</p>
           </Card>
 
           <Card className="p-4 space-y-1">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <ImageIcon className="w-4 h-4 text-primary/70" />
-              Media & Voice
+              <ImageIcon className="w-4 h-4 text-primary/70 shrink-0" />
+              <span className="truncate">Media & Voice</span>
             </div>
             <p className="text-2xl font-bold">{profile.mediaCount}</p>
           </Card>
@@ -230,9 +226,10 @@ export default async function LeaderboardProfilePage({
                     </CardDescription>
                   </CardHeader>
                   <CardFooter>
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`/rooms/${room.id}`}>View Room</Link>
-                    </Button>
+                    <RoomJoinLinkButton
+                      roomId={room.id}
+                      isViewerMember={room.isViewerMember}
+                    />
                   </CardFooter>
                 </Card>
               ))}
@@ -240,6 +237,6 @@ export default async function LeaderboardProfilePage({
           )}
         </div>
       </div>
-    </div>
+    </ScrollableWithHint>
   );
 }

@@ -9,5 +9,5 @@ export default async function RoomPage() {
     redirect("/login");
   }
 
-  return <RoomsClient userId={user.id} />;
+  return <RoomsClient />;
 }

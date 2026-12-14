@@ -156,7 +156,7 @@ function RoomList({
   );
 }
 
-export default function RoomsClient({ userId }: { userId: string }) {
+export default function RoomsClient() {
   const [publicRooms, setPublicRooms] = useState<PublicRoom[]>([]);
   const [joinedRooms, setJoinedRooms] = useState<PublicRoom[]>([]);
   const [isLoading, setIsLoading] = useState(true);

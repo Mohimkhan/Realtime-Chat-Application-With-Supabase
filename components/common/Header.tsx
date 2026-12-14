@@ -107,7 +107,7 @@ const Header = () => {
                 </div>
 
                 <Link
-                  href="/account"
+                  href={user ? `/profile/${user.id}` : "/login"}
                   className="group-hover:text-primary-color"
                 >
                   Profile
@@ -185,7 +185,8 @@ const Header = () => {
                   >
                     <li className="dark:hover:text-primary-color hover:scale-105">
                       <Link
-                        href="/account"
+                        href={`/profile/${user.id}`}
+                        onClick={() => setIsUserActionVisible(false)}
                         className="justify-between"
                       >
                         Profile

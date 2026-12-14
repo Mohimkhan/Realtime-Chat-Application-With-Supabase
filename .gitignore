@@ -39,3 +39,8 @@ yarn.lockfile
 *.tsbuildinfo
 next-env.d.ts
 config.bat
+
+# environment
+.env
+.env.local
+.env.local*

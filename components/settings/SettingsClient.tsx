@@ -176,6 +176,16 @@ export default function SettingsClient() {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedName = name.trim();
+    const initialName = (profile?.name ?? "").trim();
+    const currentAvatar = imageUrl ?? null;
+    const initialAvatar = profile?.image_url ?? null;
+
+    if (trimmedName === initialName && currentAvatar === initialAvatar) {
+      toast.info("You haven't changed anything");
+      return;
+    }
+
     setIsSavingProfile(true);
     try {
       const res = await updateProfileSettingsAction({

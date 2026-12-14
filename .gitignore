@@ -38,3 +38,8 @@ yarn.lockfile
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# environment
+.env
+.env.local
+.env.local*

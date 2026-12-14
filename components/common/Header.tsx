@@ -5,7 +5,7 @@ import { useState } from "react";
 import { appName } from "@/constants";
 import LogoutModal from "../modals/LogoutModal";
 import { ThemeBtn } from "./ThemeBtn";
-import { KeyboardIcon, Settings, User, LogOut } from "lucide-react";
+import { KeyboardIcon, Settings, User, LogOut, Trophy } from "lucide-react";
 import { useCurrentUser } from "@/hooks";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { motion } from "framer-motion";
@@ -54,10 +54,10 @@ const Header = () => {
             >
               <li className="flex justify-start items-center flex-row -gap-3 group">
                 <div className="text-xs dark:text-[#e6eef7] text-[#1e293b]">
-                  <KeyboardIcon size={20} />
+                  <Trophy size={20} />
                 </div>
                 <Link
-                  href="/learn-typing"
+                  href="/leaderboard"
                   className="group-hover:text-primary-color"
                 >
                   Keyboard
@@ -121,8 +121,8 @@ const Header = () => {
           </Link>
           <div className="sm:flex hidden justify-center items-center gap-4">
             <div className="text-xl dark:text-[#e6eef7] text-[#1e293b] hover:scale-125">
-              <Link href="/learn-typing">
-                <KeyboardIcon />
+              <Link href="/leaderboard">
+                <Trophy size={20}/>
               </Link>
             </div>
             <NotificationSidebar />

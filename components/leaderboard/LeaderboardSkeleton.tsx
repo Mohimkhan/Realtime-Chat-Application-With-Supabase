@@ -41,7 +41,7 @@ export function LeaderboardSkeleton() {
 
 export function ProfilePageSkeleton() {
   return (
-    <div className="flex-1 flex flex-col gap-6 mt-10 max-w-4xl w-full mx-auto">
+    <div className="flex-1 flex flex-col gap-6 mt-8 w-full">
       <div className="h-9 w-36 rounded-md bg-black/10 dark:bg-white/10 animate-pulse" />
 
       <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-6 animate-pulse flex flex-col sm:flex-row items-center sm:items-start gap-6">

@@ -32,65 +32,35 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { LeaderboardSkeleton } from "./LeaderboardSkeleton";
+import { UserAvatar } from "./UserAvatar";
 
 const PAGE_SIZE = 10;
 
 function RankBadge({ rank }: { rank: number }) {
   if (rank === 1) {
     return (
-      <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-amber-500/15 text-amber-500 border border-amber-500/30 shrink-0">
-        <Crown className="w-5 h-5" />
+      <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">
+        <Crown className="w-4 h-4 sm:w-5 sm:h-5" />
       </div>
     );
   }
   if (rank === 2) {
     return (
-      <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-slate-400/15 text-slate-400 border border-slate-400/30 shrink-0">
-        <Medal className="w-5 h-5" />
+      <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-blue-500/15 text-blue-500 border border-blue-500/30 shrink-0">
+        <Medal className="w-4 h-4 sm:w-5 sm:h-5" />
       </div>
     );
   }
   if (rank === 3) {
     return (
-      <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-orange-500/15 text-orange-500 border border-orange-500/30 shrink-0">
-        <Medal className="w-5 h-5" />
+      <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-yellow-500/15 text-yellow-500 border border-yellow-500/30 shrink-0">
+        <Medal className="w-4 h-4 sm:w-5 sm:h-5" />
       </div>
     );
   }
   return (
-    <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-muted text-muted-foreground font-mono text-sm font-semibold shrink-0">
+    <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-muted text-muted-foreground font-mono text-xs sm:text-sm font-semibold shrink-0">
       #{rank}
-    </div>
-  );
-}
-
-function UserAvatar({
-  name,
-  imageUrl,
-}: {
-  name: string;
-  imageUrl: string | null;
-}) {
-  const initials = name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-
-  if (imageUrl) {
-    return (
-      <img
-        src={imageUrl}
-        alt={name}
-        className="w-11 h-11 rounded-full object-cover border border-border shrink-0"
-      />
-    );
-  }
-
-  return (
-    <div className="w-11 h-11 rounded-full bg-primary/10 text-primary border border-border flex items-center justify-center font-semibold text-sm shrink-0">
-      {initials || "U"}
     </div>
   );
 }
@@ -99,7 +69,8 @@ export default function LeaderboardClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawPage = Number(searchParams.get("page") ?? "1");
-  const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const currentPage =
+    Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
 
   const [users, setUsers] = useState<LeaderboardUser[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -200,16 +171,16 @@ export default function LeaderboardClient() {
   const endItem = Math.min(totalCount, currentPage * PAGE_SIZE);
 
   return (
-    <div className="flex-1 flex flex-col gap-5 mt-8 min-h-0">
+    <div className="flex-1 flex flex-col gap-5 mt-6 sm:mt-8 min-h-0">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
-            <Trophy className="w-6 h-6 text-primary-color" />
+            <Trophy className="w-6 h-6 text-primary-color shrink-0" />
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
               Leaderboard
             </h1>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Ranked by Combined Activity Score (10 pts/room · 1 pt/msg · 2 pts/media)
           </p>
         </div>
@@ -231,35 +202,42 @@ export default function LeaderboardClient() {
         {users.map((user) => (
           <Link
             key={user.id}
-            href={`/leaderboard/${user.id}`}
+            href={`/profile/${user.id}`}
             scroll={false}
             className="block group"
           >
-            <Card className="p-4 transition-all duration-200 hover:border-primary/40 hover:shadow-md flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+            <Card className="p-3.5 sm:p-4 transition-all duration-200 hover:border-primary/40 hover:shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+              {/* Top row on mobile / Left group on desktop */}
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0 w-full sm:w-auto sm:flex-1">
                 <RankBadge rank={user.rank} />
-                <UserAvatar name={user.name} imageUrl={user.image_url} />
+                <UserAvatar
+                  name={user.name}
+                  imageUrl={user.image_url}
+                  rank={user.rank}
+                  className="w-10 h-10 sm:w-11 sm:h-11"
+                />
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold truncate group-hover:text-primary transition-colors">
+                  <p className="font-semibold text-sm sm:text-base truncate group-hover:text-primary transition-colors">
                     {user.name}
                   </p>
                   <div className="flex sm:hidden items-center gap-3 text-xs text-muted-foreground mt-1">
                     <span className="inline-flex items-center gap-1">
-                      <DoorOpen className="w-3.5 h-3.5" />
+                      <DoorOpen className="w-3.5 h-3.5 text-primary/70" />
                       {user.roomsCount}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <MessageSquare className="w-3.5 h-3.5" />
+                      <MessageSquare className="w-3.5 h-3.5 text-primary/70" />
                       {user.messagesCount}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <ImageIcon className="w-3.5 h-3.5" />
+                      <ImageIcon className="w-3.5 h-3.5 text-primary/70" />
                       {user.mediaCount}
                     </span>
                   </div>
                 </div>
               </div>
 
+              {/* Desktop inline stats */}
               <div className="hidden sm:flex items-center gap-6 text-sm text-muted-foreground shrink-0">
                 <div
                   className="flex items-center gap-1.5 min-w-[76px]"
@@ -297,8 +275,9 @@ export default function LeaderboardClient() {
                 </div>
               </div>
 
-              <div className="shrink-0">
-                <span className="inline-flex items-center rounded-full border border-border bg-secondary px-3 py-1 text-xs font-semibold">
+              {/* Bottom full-width points pill on mobile / Right pill on desktop */}
+              <div className="w-full sm:w-auto shrink-0">
+                <span className="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-border bg-secondary px-3 py-1.5 sm:py-1 text-xs font-semibold">
                   {user.score} pts
                 </span>
               </div>
@@ -308,24 +287,24 @@ export default function LeaderboardClient() {
       </div>
 
       {/* Pagination Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 pb-1 border-t border-border/60 shrink-0">
-        <p className="text-xs text-muted-foreground">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-2 pb-1 border-t border-border/60 shrink-0">
+        <p className="text-xs text-muted-foreground text-center sm:text-left">
           Showing <span className="font-medium text-foreground">{startItem}</span>
           –<span className="font-medium text-foreground">{endItem}</span> of{" "}
           <span className="font-medium text-foreground">{totalCount}</span>{" "}
           users
         </p>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
           <Button
             variant="outline"
             size="sm"
             onClick={() => goToPage(currentPage - 1)}
             disabled={currentPage <= 1}
-            className="gap-1"
+            className="gap-1 px-2.5"
           >
             <ChevronLeft className="w-4 h-4" />
-            Prev
+            <span className="hidden min-[360px]:inline">Prev</span>
           </Button>
 
           {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -364,9 +343,9 @@ export default function LeaderboardClient() {
             size="sm"
             onClick={() => goToPage(currentPage + 1)}
             disabled={currentPage >= totalPages}
-            className="gap-1"
+            className="gap-1 px-2.5"
           >
-            Next
+            <span className="hidden min-[360px]:inline">Next</span>
             <ChevronRight className="w-4 h-4" />
           </Button>
         </div>

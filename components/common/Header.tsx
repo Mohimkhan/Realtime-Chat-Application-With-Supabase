@@ -13,6 +13,7 @@ import { getRandomUserProfileImg } from "@/lib/utils/user";
 import { useRouter } from "next/navigation";
 import { NotificationSidebar } from "./NotificationSidebar";
 import { getUserRankAction } from "@/app/actions/leaderboard";
+import { BrandLogo } from "./BrandLogo";
 
 const Header = () => {
   const [isUserActionVisible, setIsUserActionVisible] = useState(false);
@@ -132,9 +133,10 @@ const Header = () => {
         </div>
         <div className="mx-auto sm:mx-0 flex gap-4">
           <Link
-            className="btn btn-ghost text-xl text-primary-color gap-0 border-none p-0"
+            className="btn btn-ghost text-xl text-primary-color gap-2 border-none p-0 hover:bg-transparent"
             href="/"
           >
+            <BrandLogo className="w-7 h-7" />
             <div>
               <span className="first-letter:text-2xl">{appName}</span>
             </div>

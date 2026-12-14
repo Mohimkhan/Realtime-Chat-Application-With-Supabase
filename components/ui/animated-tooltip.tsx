@@ -9,6 +9,12 @@ import {
   useSpring,
 } from "framer-motion";
 
+const RANK_WHEEL_GRADIENTS: Record<number, string> = {
+  1: "conic-gradient(from 0deg, #3cfb5a, #ffffff, #16a34a, #ffffff, #3cfb5a)",
+  2: "conic-gradient(from 0deg, #3b82f6, #ffffff, #60a5fa, #ffffff, #3b82f6)",
+  3: "conic-gradient(from 0deg, #eab308, #ffffff, #facc15, #ffffff, #eab308)",
+};
+
 export const AnimatedTooltip = ({
   items,
   setIsUserActionVisible,
@@ -18,6 +24,7 @@ export const AnimatedTooltip = ({
     name: string;
     designation: string;
     image: string;
+    rank?: number | null;
   }[];
   setIsUserActionVisible: Dispatch<SetStateAction<boolean>>;
 }) => {
@@ -79,15 +86,38 @@ export const AnimatedTooltip = ({
               </motion.div>
             )}
           </AnimatePresence>
-          <Image
-            onMouseMove={handleMouseMove}
-            height={100}
-            width={100}
-            src={item.image}
-            alt={item.name}
-            onClick={() => setIsUserActionVisible(true)}
-            className="object-cover !m-0 !p-0 object-top rounded-full size-9 border-2 group-hover:scale-105 group-hover:z-30 border-white  relative transition duration-500"
-          />
+          {item.rank && RANK_WHEEL_GRADIENTS[item.rank] ? (
+            <div
+              onClick={() => setIsUserActionVisible(true)}
+              className="relative rounded-full p-[2.5px] overflow-hidden size-10 cursor-pointer group-hover:scale-105 group-hover:z-30 transition duration-500"
+            >
+              <div
+                aria-hidden="true"
+                style={{ background: RANK_WHEEL_GRADIENTS[item.rank] }}
+                className="pointer-events-none absolute left-1/2 top-1/2 w-[200%] aspect-square animate-rank-wheel"
+              />
+              <Image
+                onMouseMove={handleMouseMove}
+                height={100}
+                width={100}
+                src={item.image}
+                alt={item.name}
+                referrerPolicy="no-referrer"
+                className="relative object-cover !m-0 !p-0 object-top rounded-full w-full h-full bg-muted"
+              />
+            </div>
+          ) : (
+            <Image
+              onMouseMove={handleMouseMove}
+              height={100}
+              width={100}
+              src={item.image}
+              alt={item.name}
+              referrerPolicy="no-referrer"
+              onClick={() => setIsUserActionVisible(true)}
+              className="object-cover !m-0 !p-0 object-top rounded-full size-9 border-2 group-hover:scale-105 group-hover:z-30 border-white relative transition duration-500 cursor-pointer"
+            />
+          )}
         </div>
       ))}
     </>

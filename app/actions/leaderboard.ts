@@ -150,6 +150,16 @@ async function computeAllRankedUsers(): Promise<
   }
 }
 
+export async function getUserRankAction(
+  userId: string,
+): Promise<number | null> {
+  if (!userId) return null;
+  const result = await computeAllRankedUsers();
+  if (result.error) return null;
+  const found = result.users.find((u) => u.id === userId);
+  return found ? found.rank : null;
+}
+
 export async function getLeaderboardAction(
   page = 1,
   pageSize = 10,

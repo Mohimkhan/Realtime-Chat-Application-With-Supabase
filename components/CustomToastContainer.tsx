@@ -10,6 +10,7 @@ const CustomToastContainer = () => {
     <ToastContainer
       position="top-right"
       limit={3}
+      toastClassName="bg-white dark:bg-black text-black !dark:text-white border"
       transition={Bounce}
       theme={theme}
       pauseOnHover

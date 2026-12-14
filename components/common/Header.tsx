@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { appName } from "@/constants";
 import LogoutModal from "../modals/LogoutModal";
 import { ThemeBtn } from "./ThemeBtn";
-import { KeyboardIcon, Settings, User, LogOut, Trophy } from "lucide-react";
+import { Settings, User, LogOut, Trophy } from "lucide-react";
 import { useCurrentUser } from "@/hooks";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { motion } from "framer-motion";

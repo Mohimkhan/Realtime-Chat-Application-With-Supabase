@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -411,9 +412,11 @@ export default function SettingsClient() {
                         }`}
                         aria-label={`Select preset avatar ${idx + 1}`}
                       >
-                        <img
+                        <Image
                           src={preset}
                           alt={`Preset ${idx + 1}`}
+                          width={28}
+                          height={28}
                           className="w-7 h-7 rounded-full object-cover"
                         />
                       </button>

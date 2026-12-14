@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { AnimatedTooltip } from "../ui/animated-tooltip";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { appName } from "@/constants";
 import LogoutModal from "../modals/LogoutModal";
 import { ThemeBtn } from "./ThemeBtn";
@@ -12,11 +12,31 @@ import { motion } from "framer-motion";
 import { getRandomUserProfileImg } from "@/lib/utils/user";
 import { useRouter } from "next/navigation";
 import { NotificationSidebar } from "./NotificationSidebar";
+import { getUserRankAction } from "@/app/actions/leaderboard";
 
 const Header = () => {
   const [isUserActionVisible, setIsUserActionVisible] = useState(false);
+  const [userRank, setUserRank] = useState<number | null>(null);
   const { user } = useCurrentUser();
   const router = useRouter();
+
+  useEffect(() => {
+    let active = true;
+    if (!user?.id) {
+      setUserRank(null);
+      return;
+    }
+    getUserRankAction(user.id)
+      .then((rank) => {
+        if (active) setUserRank(rank);
+      })
+      .catch(() => {
+        if (active) setUserRank(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   return (
     <>
@@ -74,7 +94,7 @@ const Header = () => {
                   <Settings size={20} />
                 </div>
                 <Link
-                  href="/settings"
+                  href={user ? "/settings" : "/login"}
                   className="group-hover:text-primary-color"
                 >
                   Settings
@@ -127,7 +147,7 @@ const Header = () => {
             </div>
             <NotificationSidebar />
             <div className="text-xl dark:text-[#e6eef7] text-[#1e293b] hover:scale-125">
-              <Link href="/settings">
+              <Link href={user ? "/settings" : "/login"}>
                 <Settings />
               </Link>
             </div>
@@ -149,11 +169,9 @@ const Header = () => {
                       image:
                         user?.user_metadata?.avatar_url ||
                         getRandomUserProfileImg(),
-                      name: user.user_metadata?.name.slice(
-                        0,
-                        user.user_metadata?.name.indexOf(" "),
-                      ),
+                      name: (user.user_metadata?.name || "User").split(" ")[0],
                       designation: user?.user_metadata?.designation ?? "",
+                      rank: userRank,
                     },
                   ]}
                   setIsUserActionVisible={setIsUserActionVisible}

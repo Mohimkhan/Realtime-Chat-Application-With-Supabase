@@ -36,7 +36,7 @@ export function ChatMessage({
     if (audio_url) {
       return (
         <div
-          className={`text-sm bg-blue-600 text-white rounded-md p-2 flex flex-col ${author_id === currentUserId ? "items-start" : "items-end"} gap-2 text-justify w-full max-w-sm`}
+          className={`text-sm bg-blue-600 text-white rounded-md p-2 flex flex-col ${author_id === currentUserId ? "items-end" : "items-start"} gap-2 text-justify w-full max-w-sm`}
         >
           {text && (
             <div className="flex w-full px-1">
@@ -77,7 +77,7 @@ export function ChatMessage({
             </div>
           )}
           <div
-            className={`flex flex-col gap-1 ${author_id === currentUserId ? "items-start" : "items-end"}`}
+            className={`flex flex-col gap-1 ${author_id === currentUserId ? "items-end" : "items-start"}`}
           >
             <ImageModalWrapper imageSrc={image_url}>
               {(setOpen) => (
@@ -99,7 +99,7 @@ export function ChatMessage({
 
   return (
     <div
-      className={`flex ${image_url ? "mb-10" : "mb-5"} items-start gap-2 ${author_id === currentUserId ? "justify-start" : "justify-end"}`}
+      className={`flex ${image_url ? "mb-10" : "mb-5"} items-start gap-2 ${author_id === currentUserId ? "justify-end" : "justify-start"}`}
     >
       {author?.image_url != null ? (
         <Image
@@ -107,11 +107,11 @@ export function ChatMessage({
           alt={author?.name ?? "Unknown"}
           width={40}
           height={40}
-          className={`rounded-full aspect-square object-cover border-[2px] dark:border-white/50 border-black ${author_id !== currentUserId ? "order-2" : ""}`}
+          className={`rounded-full aspect-square object-cover border-[2px] dark:border-white/50 border-black ${author_id === currentUserId ? "order-2" : ""}`}
         />
       ) : (
         <div
-          className={`w-10 min-w-10 h-10 rounded-full bg-gray-500 flex items-center justify-center border-[2px] dark:border-white/50 border-black ${author_id !== currentUserId ? "order-2" : ""}`}
+          className={`w-10 min-w-10 h-10 rounded-full bg-gray-500 flex items-center justify-center border-[2px] dark:border-white/50 border-black ${author_id === currentUserId ? "order-2" : ""}`}
         >
           <span className="text-white font-bold">
             {author?.name?.trim().split(" ")[0][0] ?? "U"}{" "}
@@ -120,7 +120,7 @@ export function ChatMessage({
       )}
 
       <div
-        className={`w-full flex flex-col gap-2 ${author_id === currentUserId ? "items-start" : "items-end"} ${status === "sending" ? "opacity-50" : ""}`}
+        className={`w-full flex flex-col gap-2 ${author_id === currentUserId ? "items-end" : "items-start"} ${status === "sending" ? "opacity-50" : ""}`}
       >
         <div className="flex items-baseline text-sm font-bold">
           <span>{author?.name ?? "Unknown"} </span>
@@ -132,7 +132,7 @@ export function ChatMessage({
         </div>
         {text && !image_url && !audio_url && (
           <span
-            className={`text-sm bg-blue-600 text-white rounded-md p-2 flex flex-col ${author_id === currentUserId ? "items-start" : "items-end"} gap-2 text-justify`}
+            className={`text-sm bg-blue-600 text-white rounded-md p-2 flex flex-col ${author_id === currentUserId ? "items-end" : "items-start"} gap-2 text-justify`}
           >
             <div className="flex">
               <pre className="text-wrap">{text}</pre>

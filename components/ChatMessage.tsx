@@ -97,35 +97,38 @@ export function ChatMessage({
     }
   };
 
+  const isCurrentUser = author_id === currentUserId;
+
   return (
     <div
-      className={`flex ${image_url ? "mb-10" : "mb-5"} items-start gap-2 ${author_id === currentUserId ? "justify-end" : "justify-start"}`}
+      className={`flex ${image_url ? "mb-10" : "mb-5"} items-start gap-2 ${isCurrentUser ? "justify-end" : "justify-start"}`}
     >
-      {author?.image_url != null ? (
-        <Image
-          src={author?.image_url}
-          alt={author?.name ?? "Unknown"}
-          width={40}
-          height={40}
-          className={`rounded-full aspect-square object-cover border-[2px] dark:border-white/50 border-black ${author_id === currentUserId ? "order-2" : ""}`}
-        />
-      ) : (
-        <div
-          className={`w-10 min-w-10 h-10 rounded-full bg-gray-500 flex items-center justify-center border-[2px] dark:border-white/50 border-black ${author_id === currentUserId ? "order-2" : ""}`}
-        >
-          <span className="text-white font-bold">
-            {author?.name?.trim().split(" ")[0][0] ?? "U"}{" "}
-          </span>
-        </div>
-      )}
+      {!isCurrentUser &&
+        (author?.image_url != null ? (
+          <Image
+            src={author?.image_url}
+            alt={author?.name ?? "Unknown"}
+            width={40}
+            height={40}
+            className="rounded-full aspect-square object-cover border-[2px] dark:border-white/50 border-black"
+          />
+        ) : (
+          <div className="w-10 min-w-10 h-10 rounded-full bg-gray-500 flex items-center justify-center border-[2px] dark:border-white/50 border-black">
+            <span className="text-white font-bold">
+              {author?.name?.trim().split(" ")[0][0] ?? "U"}{" "}
+            </span>
+          </div>
+        ))}
 
       <div
-        className={`w-full flex flex-col gap-2 ${author_id === currentUserId ? "items-end" : "items-start"} ${status === "sending" ? "opacity-50" : ""}`}
+        className={`w-full flex flex-col gap-2 ${isCurrentUser ? "items-end" : "items-start"} ${status === "sending" ? "opacity-50" : ""}`}
       >
-        <div className="flex items-baseline text-sm font-bold">
-          <span>{author?.name ?? "Unknown"} </span>
+        <div
+          className={`flex items-baseline gap-2 text-sm font-bold ${isCurrentUser ? "justify-end" : "justify-start"}`}
+        >
+          <span>{author?.name ?? "Unknown"}</span>
           {!(text && image_url) && (
-            <span className="text-sm text-gray-500 text-nowrap ml-[10px]">
+            <span className="text-sm text-gray-500 text-nowrap font-normal">
               {formatCustomDate(new Date(created_at)).time}
             </span>
           )}
